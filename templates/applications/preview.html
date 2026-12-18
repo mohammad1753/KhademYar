@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}پیش‌نمایش درخواست | خادم‌یاری{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <span class="eyebrow">گام پایانی</span>
+    <h1>بازبینی پرونده درخواست</h1>
+    <p>پیش از ثبت نهایی، اطلاعات واردشده را یک‌بار مرور کنید.</p>
+</section>
+<section class="form-card preview-card">
+    <div class="progress-wrapper">
+        <div class="progress-info"><span>مرحله ۷ از ۷</span><strong>۱۰۰٪ تکمیل‌شده</strong></div>
+        <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+        <div class="step-dots" aria-hidden="true">{% for number in "1234567" %}<span class="step-dot is-done"></span>{% endfor %}</div>
+    </div>
+    {% if error %}<div class="error-message">{{ error }}</div>{% endif %}
+    <div class="preview-intro"><span class="preview-seal" aria-hidden="true">✓</span><div><h2>پرونده شما آماده بررسی است</h2><p>برای اصلاح هر بخش از دکمه ویرایش همان بخش استفاده کنید.</p></div></div>
+    <div class="preview-sections">
+        {% for section in sections %}
+        <section class="preview-section">
+            <header class="preview-section-header"><div class="preview-section-title"><span class="section-number">۰{{ section.step }}</span><h3>{{ section.title }}</h3></div><a href="{% url 'application_step' step=section.step %}" class="edit-link">ویرایش این بخش</a></header>
+            <div class="preview-grid">
+                {% for label, value in section.fields %}
+                <div class="preview-item"><span class="preview-label">{{ label }}</span><div class="preview-value">{{ value|linebreaksbr }}</div></div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endfor %}
+        <section class="preview-section">
+            <header class="preview-section-header"><div class="preview-section-title"><span class="section-number">۰۶</span><h3>فایل رزومه</h3></div><a href="{% url 'application_resume' %}" class="edit-link">ویرایش رزومه</a></header>
+            {% if resume %}<div class="notice notice-success"><strong>رزومه پیوست شده است</strong><span>{{ resume.original_name }}</span></div>{% else %}<div class="notice notice-neutral">فایلی برای رزومه بارگذاری نشده است؛ این بخش اختیاری است.</div>{% endif %}
+        </section>
+    </div>
+    <form method="post" action="{% url 'application_submit' %}" class="confirmation-form">
+        {% csrf_token %}
+        <label class="consent-row"><input type="checkbox" name="consent" required><span>صحت اطلاعات واردشده را تأیید می‌کنم و با ثبت و بررسی اطلاعاتم موافقم.</span></label>
+        <div class="form-actions"><a href="{% url 'application_resume' %}" class="btn btn-secondary">بازگشت به رزومه</a><button type="submit" class="btn btn-primary">تأیید و ثبت نهایی درخواست</button></div>
+    </form>
+</section>
+{% endblock %}

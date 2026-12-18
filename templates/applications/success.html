@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}ثبت موفق درخواست | خادم‌یاری{% endblock %}
+{% block content %}
+<section class="success-card">
+    <div class="success-pattern" aria-hidden="true">۞</div>
+    <div class="success-mark" aria-hidden="true">✓</div>
+    <span class="eyebrow">درخواست شما دریافت شد</span>
+    <h1>سپاس از نیت نیک و همراهی شما</h1>
+    <p class="success-message">درخواست خادم‌یاری شما با موفقیت ثبت شد. پس از بررسی اطلاعات، مراحل بعدی از مسیرهای ارتباطی اعلام‌شده اطلاع‌رسانی خواهد شد.</p>
+    <div class="tracking-panel">
+        <span>کد پیگیری درخواست</span>
+        <strong id="tracking-code" dir="ltr">{{ tracking_code }}</strong>
+        <button type="button" class="copy-button" data-copy-target="tracking-code">کپی کد پیگیری</button>
+    </div>
+    <p class="tracking-hint">لطفاً کد پیگیری را برای مراجعات بعدی نزد خود نگه دارید.</p>
+    <a href="{% url 'application_start' %}" class="btn btn-primary success-home">بازگشت به صفحه آغاز</a>
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}بارگذاری رزومه | خادم‌یاری{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <span class="eyebrow">فرم درخواست خادم‌یاری</span>
+    <h1>پیوست سوابق و توانمندی‌ها</h1>
+    <p>در صورت تمایل، رزومه خود را برای تکمیل پرونده بارگذاری کنید.</p>
+</section>
+<section class="form-card">
+    <div class="progress-wrapper">
+        <div class="progress-info"><span>مرحله ۶ از ۷</span><strong>۸۶٪ تکمیل‌شده</strong></div>
+        <div class="progress-track" role="progressbar" aria-valuenow="86" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" style="width:85.71%"></div></div>
+        <div class="step-dots" aria-hidden="true">{% for number in "1234567" %}<span class="step-dot {% if forloop.counter <= 6 %}is-done{% endif %}"></span>{% endfor %}</div>
+    </div>
+    <div class="step-heading"><span class="section-kicker">بخش ۶</span><h2>بارگذاری فایل رزومه</h2><p>این مرحله اختیاری است و می‌توانید بدون ارسال رزومه نیز ادامه دهید.</p></div>
+    {% if error %}<div class="error-message">{{ error }}</div>{% endif %}
+    {% if resume %}<div class="notice notice-success"><strong>رزومه انتخاب‌شده</strong><span>{{ resume.original_name }}</span></div>{% endif %}
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <label class="upload-box" for="resume-input">
+            <span class="upload-icon" aria-hidden="true">↑</span>
+            <strong>برای انتخاب فایل کلیک کنید</strong>
+            <span class="upload-description">فرمت مجاز PDF · حداکثر حجم ۵ مگابایت</span>
+            <input type="file" name="resume" id="resume-input" accept=".pdf,application/pdf">
+            <span id="file-name" class="file-name">هنوز فایلی انتخاب نشده است</span>
+        </label>
+        <div class="form-actions">
+            <a href="{% url 'application_step' step=5 %}" class="btn btn-secondary">مرحله قبل</a>
+            <div class="action-group">
+                <button type="submit" name="action" value="skip" formnovalidate class="btn btn-ghost">فعلاً رد می‌کنم</button>
+                <button type="submit" class="btn btn-primary">بارگذاری و ادامه <span aria-hidden="true">←</span></button>
+            </div>
+        </div>
+    </form>
+</section>
+{% endblock %}

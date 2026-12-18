@@ -1,0 +1,39 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#142D46">
+    <title>{% block title %}سامانه خادم‌یاری{% endblock %}</title>
+    <link rel="preload" href="{% static 'fonts/NotoNaskhArabic-Regular.ttf' %}" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<header class="main-header">
+    <div class="container header-content">
+        <a href="{% url 'application_start' %}" class="brand">
+            <span class="brand-icon" aria-hidden="true">خ</span>
+            <span class="brand-copy">
+                <strong>سامانه خادم‌یاری</strong>
+                <small>درخواست همکاری و خدمت داوطلبانه</small>
+            </span>
+        </a>
+        <span class="header-label">سامانه ثبت درخواست</span>
+    </div>
+</header>
+<main class="main-content">
+    <div class="container">{% block content %}{% endblock %}</div>
+</main>
+<footer class="main-footer">
+    <div class="container footer-inner">
+        <span class="footer-ornament" aria-hidden="true">۞</span>
+        <p>خدمت، فرصتی برای مهرورزی و همراهی</p>
+        <small>تمامی حقوق این سامانه محفوظ است.</small>
+    </div>
+</footer>
+<script src="{% static 'js/main.js' %}" defer></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

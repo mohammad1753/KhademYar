@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ step_info.title }} | خادم‌یاری{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <span class="eyebrow">فرم درخواست خادم‌یاری</span>
+    <h1>به جمع خادمان بپیوندید</h1>
+    <p>لطفاً اطلاعات خود را با دقت تکمیل کنید.</p>
+</section>
+<section class="form-card">
+    <div class="progress-wrapper">
+        <div class="progress-info"><span>مرحله {{ step }} از {{ total_steps }}</span><strong>{{ step_percent|floatformat:0 }}٪ تکمیل‌شده</strong></div>
+        <div class="progress-track" role="progressbar" aria-valuenow="{{ step_percent|floatformat:0 }}" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-fill" style="width: {{ step_percent }}%"></div>
+        </div>
+        <div class="step-dots" aria-hidden="true">
+            {% for number in "1234567" %}<span class="step-dot {% if forloop.counter < step %}is-done{% endif %}"></span>{% endfor %}
+        </div>
+    </div>
+    <div class="step-heading">
+        <span class="section-kicker">بخش {{ step }}</span>
+        <h2>{{ step_info.title }}</h2>
+        <p>اطلاعات مربوط به این بخش را وارد نمایید.</p>
+    </div>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="error-message">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="form-grid">
+            {% for field in form %}
+            <div class="field-wrapper {% if field.name == 'address' or field.name == 'work_experience' or field.name == 'skills' or field.name == 'volunteer_experience' or field.name == 'previous_organizations' or field.name == 'interested_activities' %}field-wide{% endif %}">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required-mark">*</span>{% endif %}</label>
+                {{ field }}
+                {% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+        <div class="form-actions">
+            {% if step > 1 %}<a href="{% url 'application_step' step=step|add:'-1' %}" class="btn btn-secondary">مرحله قبل</a>{% else %}<span></span>{% endif %}
+            <button type="submit" class="btn btn-primary">ذخیره و ادامه <span aria-hidden="true">←</span></button>
+        </div>
+    </form>
+</section>
+{% endblock %}

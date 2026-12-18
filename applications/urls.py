@@ -6,7 +6,7 @@ from . import views
 
 urlpatterns = [
     path(
-        "start/",
+        "",
         views.start_application,
         name="application_start",
     ),
