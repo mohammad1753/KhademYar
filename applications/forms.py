@@ -3,6 +3,9 @@ import re
 
 from django import forms
 from django.core.exceptions import ValidationError
+from django.templatetags.static import static
+
+from .location_data import get_provinces, get_cities_for_province, get_province_id_by_name
 
 from .date_utils import gregorian_to_jalali, jalali_month_length, jalali_to_gregorian
 from .models import Application
@@ -24,7 +27,7 @@ class BaseApplicationForm(forms.ModelForm):
 class PersonalInfoForm(BaseApplicationForm):
     birth_date = forms.CharField(
         label="تاریخ تولد",
-        required=False,
+        required=True,
         widget=forms.TextInput(attrs={
             "class": "form-control jalali-date-input",
             "placeholder": "مثلاً 1387/07/15",
@@ -83,6 +86,9 @@ class PersonalInfoForm(BaseApplicationForm):
 
 
 class ContactInfoForm(BaseApplicationForm):
+    province = forms.ChoiceField(label="استان", choices=[("", "ابتدا استان را انتخاب کنید")])
+    city = forms.ChoiceField(label="شهر", choices=[("", "ابتدا استان را انتخاب کنید")])
+
     class Meta:
         model = Application
         fields = ["mobile", "alternative_phone", "email", "province", "city", "address"]
@@ -94,10 +100,34 @@ class ContactInfoForm(BaseApplicationForm):
             "mobile": forms.TextInput(attrs={"placeholder": "مثلاً 09123456789", "inputmode": "tel"}),
             "alternative_phone": forms.TextInput(attrs={"placeholder": "شماره تماس جایگزین (اختیاری)", "inputmode": "tel"}),
             "email": forms.EmailInput(attrs={"placeholder": "example@email.com", "dir": "ltr"}),
-            "province": forms.TextInput(attrs={"placeholder": "استان محل سکونت"}),
-            "city": forms.TextInput(attrs={"placeholder": "شهر محل سکونت"}),
             "address": forms.Textarea(attrs={"placeholder": "آدرس محل سکونت خود را وارد کنید"}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        provinces = get_provinces()
+        self.fields["province"].choices = [("", "استان را انتخاب کنید")] + [
+            (item["name"], item["name"]) for item in provinces
+        ]
+        self.fields["province"].widget.attrs.update({
+            "data-location-province": "true",
+            "data-cities-url": static("data/cities-filtered.json"),
+            "data-provinces-url": static("data/provinces.json"),
+        })
+        province_name = (
+            self.data.get("province") if self.is_bound
+            else self.initial.get("province")
+        )
+        province_id = get_province_id_by_name(province_name) if province_name else None
+        city_choices = [("", "شهر را انتخاب کنید")]
+        if province_id and self.is_bound:
+            city_choices += [(name, name) for name in get_cities_for_province(province_id)]
+        elif province_id:
+            saved_city = self.initial.get("city")
+            if saved_city:
+                city_choices.append((saved_city, saved_city))
+        self.fields["city"].choices = city_choices
+        self.fields["city"].widget.attrs["data-location-city"] = "true"
 
 
 class EducationInfoForm(BaseApplicationForm):
@@ -125,24 +155,54 @@ class EmploymentInfoForm(BaseApplicationForm):
             "work_experience": "سوابق کاری", "skills": "مهارت‌ها و تخصص‌ها",
         }
         widgets = {
-            "employment_status": forms.Select(),
-            "job_title": forms.TextInput(attrs={"placeholder": "عنوان شغلی فعلی"}),
+            "employment_status": forms.Select(attrs={"data-employment-toggle": "true"}),
+            "job_title": forms.TextInput(attrs={"placeholder": "عنوان شغلی فعلی", "data-job-title": "true"}),
             "work_experience": forms.Textarea(attrs={"placeholder": "سوابق و تجربیات کاری خود را شرح دهید"}),
             "skills": forms.Textarea(attrs={"placeholder": "مهارت‌ها و توانایی‌های خود را بنویسید"}),
         }
 
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("employment_status") == "employed" and not (cleaned.get("job_title") or "").strip():
+            self.add_error("job_title", "برای وضعیت اشتغال «شاغل»، وارد کردن عنوان شغلی الزامی است.")
+        if cleaned.get("employment_status") != "employed":
+            cleaned["job_title"] = ""
+        return cleaned
+
 
 class VolunteerInfoForm(BaseApplicationForm):
+    has_sacrifice_background = forms.ChoiceField(
+        label="آیا سابقه ایثارگری یا حضور در جبهه در خانواده شما وجود دارد؟",
+        choices=[("", "انتخاب کنید"), ("yes", "بله"), ("no", "خیر")],
+        widget=forms.Select(attrs={"data-sacrifice-toggle": "true"}),
+    )
+
     class Meta:
         model = Application
-        fields = ["volunteer_experience", "previous_organizations", "interested_activities"]
+        fields = ["has_sacrifice_background", "sacrifice_background_details", "volunteer_experience", "previous_organizations", "interested_activities"]
         labels = {
             "volunteer_experience": "سوابق فعالیت‌های داوطلبانه",
+            "sacrifice_background_details": "توضیحات سابقه ایثارگری و جبهه",
             "previous_organizations": "مجموعه‌های محل همکاری",
-            "interested_activities": "زمینه‌های موردعلاقه برای فعالیت",
+            "interested_activities": "زمینه موردعلاقه برای همکاری",
         }
         widgets = {
             "volunteer_experience": forms.Textarea(attrs={"placeholder": "درباره فعالیت‌های داوطلبانه و فرهنگی خود توضیح دهید"}),
+            "sacrifice_background_details": forms.Textarea(attrs={"placeholder": "در صورت پاسخ بله، توضیحات مربوط را وارد کنید", "data-sacrifice-details": "true"}),
             "previous_organizations": forms.Textarea(attrs={"placeholder": "نام مجموعه‌هایی که قبلاً با آن‌ها همکاری داشته‌اید"}),
-            "interested_activities": forms.Textarea(attrs={"placeholder": "در چه زمینه‌هایی علاقه‌مند به فعالیت هستید؟"}),
+            "interested_activities": forms.Select(),
         }
+
+    def clean_has_sacrifice_background(self):
+        value = self.cleaned_data.get("has_sacrifice_background")
+        if value not in {"yes", "no"}:
+            raise ValidationError("لطفاً وضعیت سابقه ایثارگری و جبهه را مشخص کنید.")
+        return value == "yes"
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("has_sacrifice_background") and not (cleaned.get("sacrifice_background_details") or "").strip():
+            self.add_error("sacrifice_background_details", "لطفاً توضیحات سابقه را وارد کنید.")
+        if not cleaned.get("has_sacrifice_background"):
+            cleaned["sacrifice_background_details"] = ""
+        return cleaned

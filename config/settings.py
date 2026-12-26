@@ -32,6 +32,7 @@ ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 # Application definition
 
 INSTALLED_APPS = [
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -64,12 +65,35 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'applications.context_processors.admin_dashboard',
             ],
         },
     },
 ]
 
 WSGI_APPLICATION = 'config.wsgi.application'
+
+
+
+
+JAZZMIN_SETTINGS = {
+    "site_title": "پنل مدیریت خادم‌یاری",
+    "site_header": "سامانه خادم‌یاری",
+    "site_brand": "خادم‌یاری",
+    "welcome_sign": "به پنل مدیریت خوش آمدید",
+
+    "language_chooser": False,
+
+    "show_sidebar": True,
+    "navigation_expanded": True,
+
+    "icons": {
+        "applications.application": "fas fa-users",
+        "auth.user": "fas fa-user",
+        "auth.group": "fas fa-users-cog",
+    },
+}
+
 
 
 # Database

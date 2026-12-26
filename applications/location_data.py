@@ -5,34 +5,34 @@ from pathlib import Path
 from django.conf import settings
 
 
+def _data_path(filename):
+    return Path(settings.BASE_DIR) / "static" / "data" / filename
+
+
 @lru_cache(maxsize=1)
-def get_location_data():
-
-    data_dir = Path(settings.BASE_DIR) / "static" / "data"
-
-    with open(data_dir / "provinces.json", encoding="utf-8") as file:
+def get_provinces():
+    with _data_path("provinces.json").open(encoding="utf-8") as file:
         provinces = json.load(file)
+    return sorted(provinces, key=lambda item: item["name"])
 
-    with open(data_dir / "cities-filtered.json", encoding="utf-8") as file:
-        cities = json.load(file)
 
-    cities_by_province = {}
+@lru_cache(maxsize=1)
+def get_all_cities():
+    with _data_path("cities-filtered.json").open(encoding="utf-8") as file:
+        return json.load(file)
 
-    for city in cities:
-        province_id = str(city["province_id"])
 
-        cities_by_province.setdefault(
-            province_id, []
-        ).append(city["name"])
+@lru_cache(maxsize=64)
+def get_cities_for_province(province_id):
+    province_id = str(province_id)
+    return sorted(
+        [city["name"] for city in get_all_cities()
+         if str(city["province_id"]) == province_id]
+    )
 
-    province_id_by_name = {
-        province["name"]: str(province["id"])
-        for province in provinces
-    }
 
-    for province_id in cities_by_province:
-        cities_by_province[province_id].sort()
-
-    provinces.sort(key=lambda item: item["name"])
-
-    return provinces, cities_by_province, province_id_by_name
+def get_province_id_by_name(name):
+    for province in get_provinces():
+        if province["name"] == name:
+            return str(province["id"])
+    return None

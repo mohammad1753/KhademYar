@@ -26,8 +26,11 @@
         </section>
         {% endfor %}
         <section class="preview-section">
-            <header class="preview-section-header"><div class="preview-section-title"><span class="section-number">۰۶</span><h3>فایل رزومه</h3></div><a href="{% url 'application_resume' %}" class="edit-link">ویرایش رزومه</a></header>
+            <header class="preview-section-header"><div class="preview-section-title"><span class="section-number">۰۶</span><h3>فایل رزومه</h3></div><a href="{% url 'application_resume' %}" class="edit-link">ویرایش مدارک</a></header>
             {% if resume %}<div class="notice notice-success"><strong>رزومه پیوست شده است</strong><span>{{ resume.original_name }}</span></div>{% else %}<div class="notice notice-neutral">فایلی برای رزومه بارگذاری نشده است؛ این بخش اختیاری است.</div>{% endif %}
+            {% if identity_documents.birth_certificate %}<div class="notice notice-success"><strong>تصویر صفحه اول شناسنامه</strong><span>{{ identity_documents.birth_certificate.original_name }}</span></div>{% endif %}
+            {% if identity_documents.national_card %}<div class="notice notice-success"><strong>تصویر کارت ملی</strong><span>{{ identity_documents.national_card.original_name }}</span></div>{% endif %}
+            <p class="field-help">حداقل یکی از دو مدرک هویتی بارگذاری شده است.</p>
         </section>
     </div>
     <form method="post" action="{% url 'application_submit' %}" class="confirmation-form">

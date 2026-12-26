@@ -1,0 +1,27 @@
+{% extends "admin/change_list.html" %}
+{% load static %}
+{% block content %}
+<section class="ky-admin-welcome">
+  <div>
+    <span class="ky-admin-eyebrow">سامانه مدیریت خادم‌یاری</span>
+    <h1>مدیریت درخواست‌های همکاری</h1>
+    <p>پرونده‌ها را بررسی کنید، وضعیت آن‌ها را تغییر دهید و مدارک را مشاهده کنید.</p>
+  </div>
+  <div class="ky-admin-mark">خ</div>
+</section>
+<nav class="ky-status-tabs" aria-label="دسته‌بندی درخواست‌ها">
+  <a class="{% if request.GET.application_status == 'pending' %}is-active{% endif %}" href="{% url 'admin:applications_application_changelist' %}?application_status=pending">
+    <span>در انتظار بررسی</span><b>{{ ky_counts.pending }}</b>
+  </a>
+  <a class="{% if request.GET.application_status == 'accepted' %}is-active{% endif %}" href="{% url 'admin:applications_application_changelist' %}?application_status=accepted">
+    <span>تأییدشده</span><b>{{ ky_counts.accepted }}</b>
+  </a>
+  <a class="{% if request.GET.application_status == 'rejected' %}is-active{% endif %}" href="{% url 'admin:applications_application_changelist' %}?application_status=rejected">
+    <span>ردشده</span><b>{{ ky_counts.rejected }}</b>
+  </a>
+  <a class="{% if not request.GET.application_status %}is-active{% endif %}" href="{% url 'admin:applications_application_changelist' %}">
+    <span>همه درخواست‌ها</span><b>{{ ky_counts.all }}</b>
+  </a>
+</nav>
+{{ block.super }}
+{% endblock %}

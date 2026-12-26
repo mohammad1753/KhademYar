@@ -26,7 +26,7 @@
         {% if form.non_field_errors %}<div class="error-message">{{ form.non_field_errors }}</div>{% endif %}
         <div class="form-grid">
             {% for field in form %}
-            <div class="field-wrapper {% if field.name == 'address' or field.name == 'work_experience' or field.name == 'skills' or field.name == 'volunteer_experience' or field.name == 'previous_organizations' or field.name == 'interested_activities' %}field-wide{% endif %}">
+            <div class="field-wrapper {% if field.name == 'address' or field.name == 'work_experience' or field.name == 'skills' or field.name == 'volunteer_experience' or field.name == 'previous_organizations' or field.name == 'interested_activities' or field.name == 'sacrifice_background_details' %}field-wide{% endif %}" {% if field.name == 'sacrifice_background_details' %}data-sacrifice-details-wrapper hidden{% elif field.name == 'job_title' %}data-job-title-wrapper hidden{% endif %}>
                 <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required-mark">*</span>{% endif %}</label>
                 {{ field }}
                 {% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}

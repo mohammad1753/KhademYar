@@ -1,0 +1,20 @@
+{% extends "admin/change_form.html" %}
+{% load static %}
+{% block content %}
+{% if original and perms.applications.change_application %}
+<div class="ky-sticky-review">
+  <div class="ky-sticky-copy">
+    <strong>اقدام روی این درخواست</strong>
+    <span>وضعیت فعلی: {{ original.get_status_display }}</span>
+  </div>
+  <div class="ky-sticky-controls">
+    <label class="ky-reason-label" for="ky-rejection-reason">دلیل رد (اختیاری)</label>
+    <input id="ky-rejection-reason" type="text" maxlength="500" placeholder="در صورت نیاز، دلیل کوتاهی بنویسید">
+    <button type="button" class="ky-row-action ky-approve" data-url="{% url 'admin:applications_application_set_status' original.pk %}" data-status="accepted">تأیید درخواست</button>
+    <button type="button" class="ky-row-action ky-reject" data-url="{% url 'admin:applications_application_set_status' original.pk %}" data-status="rejected">رد درخواست</button>
+    <button type="button" class="ky-row-action ky-review" data-url="{% url 'admin:applications_application_set_status' original.pk %}" data-status="reviewing">در حال بررسی</button>
+  </div>
+</div>
+{% endif %}
+{{ block.super }}
+{% endblock %}

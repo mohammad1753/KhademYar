@@ -1,0 +1,118 @@
+
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}داشبورد مدیریت خادم‌یاری{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'admin/css/khademyar-dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="ky-dashboard">
+
+    <div class="ky-dashboard-header">
+        <div>
+            <h1>داشبورد مدیریت</h1>
+            <p>خلاصه وضعیت درخواست‌های خادم‌یاری</p>
+        </div>
+    </div>
+
+    <div class="ky-dashboard-cards">
+
+        <a href="{% url 'admin:applications_application_changelist' %}"
+           class="ky-dashboard-card card-total">
+            <span class="card-label">کل درخواست‌ها</span>
+            <strong>{{ ky_dashboard.total }}</strong>
+            <span class="card-description">تمام درخواست‌های ثبت‌شده</span>
+        </a>
+
+        <a href="{% url 'admin:applications_application_changelist' %}?application_status=accepted"
+           class="ky-dashboard-card card-accepted">
+            <span class="card-label">تأییدشده</span>
+            <strong>{{ ky_dashboard.accepted }}</strong>
+            <span class="card-description">درخواست‌های پذیرفته‌شده</span>
+        </a>
+
+        <a href="{% url 'admin:applications_application_changelist' %}?application_status=rejected"
+           class="ky-dashboard-card card-rejected">
+            <span class="card-label">ردشده</span>
+            <strong>{{ ky_dashboard.rejected }}</strong>
+            <span class="card-description">درخواست‌های ردشده</span>
+        </a>
+
+        <a href="{% url 'admin:applications_application_changelist' %}?application_status=pending"
+           class="ky-dashboard-card card-pending">
+            <span class="card-label">نیازمند بررسی</span>
+            <strong>{{ ky_dashboard.pending }}</strong>
+            <span class="card-description">ثبت‌شده و در حال بررسی</span>
+        </a>
+
+    </div>
+
+    <div class="ky-recent-section">
+
+        <div class="ky-section-header">
+            <h2>فعالیت‌های اخیر</h2>
+            <span>۱۰ فعالیت آخر مدیران</span>
+        </div>
+
+        {% if ky_recent_actions %}
+
+            <div class="ky-activity-list">
+
+                {% for entry in ky_recent_actions %}
+
+                    <div class="ky-activity-item">
+
+                        <div class="ky-activity-icon">
+                            {% if entry.is_addition %}
+                                <i class="fas fa-plus"></i>
+                            {% elif entry.is_change %}
+                                <i class="fas fa-edit"></i>
+                            {% elif entry.is_deletion %}
+                                <i class="fas fa-trash"></i>
+                            {% endif %}
+                        </div>
+
+                        <div class="ky-activity-content">
+                            <strong>{{ entry.object_repr }}</strong>
+
+                            <p>
+                                {{ entry.get_action_flag_display }}
+                                {% if entry.content_type %}
+                                    · {{ entry.content_type.name }}
+                                {% endif %}
+                            </p>
+
+                            {% if entry.change_message %}
+                                <small>{{ entry.change_message }}</small>
+                            {% endif %}
+                        </div>
+
+                        <div class="ky-activity-meta">
+                            <span>{{ entry.user.get_username }}</span>
+                            <time>{{ entry.action_time|date:"Y/m/d H:i" }}</time>
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="ky-empty-activity">
+                هنوز فعالیتی در پنل ثبت نشده است.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
